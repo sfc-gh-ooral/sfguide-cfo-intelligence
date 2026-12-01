@@ -161,7 +161,7 @@ for e, _, cur, _, _ in ENTITIES:
                     a_rate = b_rate - 0.0026 * ramp
             if e == "MFG-EU" and i >= 6 and "loans" in prod.lower():
                 # Story 4: euro-area loan books shrink in local currency from July.
-                a_bal = b_bal * (1 - 0.072) * noise(0.004)
+                a_bal = b_bal * (1 - 0.046) * noise(0.004)
             a_rate = round(a_rate, 5)
             a_bal = round(a_bal, 1)
             drivers.append((m, e, prod, cid, acct, a_bal, a_rate, round(b_bal, 1), round(b_rate, 5)))
@@ -182,7 +182,7 @@ for cid, accts in CC_ACCOUNTS.items():
                 # Story 1: the processing vendor's per-transaction price resets in July.
                 a = b * [1.64, 1.69, 1.76, 1.71][i - 6]
             if e == "MFG-EU" and i >= 6 and acct in ("4100", "4140"):
-                a = b * 0.905 * noise(0.006)  # Story 4: fee income misses in local currency too
+                a = b * 0.95 * noise(0.006)  # Story 4: fee income misses in local currency too
             gl.append((m, e, cid, acct, money(a)))
 
 # ---- Intercompany billing (Shared Services -> each bank), recorded on both sides ----
