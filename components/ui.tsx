@@ -7,8 +7,9 @@ import type { Source } from '@/lib/types';
 
 /** $12.3M style, with an optional explicit sign. */
 export function usd(v: number, signed = false, digits = 1): string {
+  if (Math.abs(v) < 0.5 * 10 ** (6 - digits)) v = 0; // no signed zeros such as −$0.0M
   const s = `$${(Math.abs(v) / 1e6).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })}M`;
-  if (signed) return `${v < 0 ? '−' : '+'}${s}`;
+  if (signed) return v === 0 ? s : `${v < 0 ? '−' : '+'}${s}`;
   return v < 0 ? `−${s}` : s;
 }
 export const pct = (v: number, digits = 1) => `${(v * 100).toFixed(digits)}%`;

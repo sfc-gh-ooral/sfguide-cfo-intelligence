@@ -40,7 +40,8 @@ function Body({ v }: { v: Variance }) {
     v: +(v.rows.filter((r) => r.REPORT_LINE === l && (entity === 'all' || r.ENTITY_ID === entity)).reduce((s, r) => s + val(r), 0) / 1e6).toFixed(2) }));
   const fx = v.rows.filter((r) => entity === 'all' || r.ENTITY_ID === entity).reduce((s, r) => s + r.FX, 0);
   const nii = v.nii.filter((n) => entity === 'all' || n.ENTITY_ID === entity);
-  const niiByEnt = [...new Map(nii.map((n) => [n.ENTITY_ID, n.ENTITY_NAME])).entries()].map(([id, name]) => ({
+  const ORDER = ['MFG-US', 'MFG-UK', 'MFG-EU', 'MFG-CA'];
+  const niiByEnt = [...new Map(nii.map((n) => [n.ENTITY_ID, n.ENTITY_NAME])).entries()].sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0])).map(([id, name]) => ({
     name: name.replace('Marrowind ', ''), id,
     vol: nii.filter((n) => n.ENTITY_ID === id).reduce((s, n) => s + n.VOLUME, 0), rate: nii.filter((n) => n.ENTITY_ID === id).reduce((s, n) => s + n.RATE, 0) }));
 
@@ -56,7 +57,7 @@ function Body({ v }: { v: Variance }) {
         <span className="ml-auto text-xs text-3">FX translation effect in view: <span className={`num font-semibold ${tone(fx)}`}>{usd(fx, true)}</span></span>
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
+      <div className="grid gap-5 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
         <Card eyebrow="Bridge" title={`Variance to budget by P&L line${cc ? ' (constant currency)' : ''}`}>
           <div style={{ height: 220 }}>
             <ResponsiveContainer>
@@ -82,7 +83,7 @@ function Body({ v }: { v: Variance }) {
                   <div className="rounded-lg p-2" style={{ background: 'var(--sheet-2)' }}><div className="text-3">Volume (balances)</div><div className={`num font-semibold ${tone(n.vol)}`}>{usd(n.vol, true)}</div></div>
                   <div className="rounded-lg p-2" style={{ background: 'var(--sheet-2)' }}><div className="text-3">Rate (yields, deposit cost)</div><div className={`num font-semibold ${tone(n.rate)}`}>{usd(n.rate, true)}</div></div>
                 </div>
-                {n.rate > 0 && n.vol < 0 && n.vol + n.rate > 0 && <div className="text-xs mt-1 unfav">Beats plan on rate only: balances are below plan.</div>}
+                {n.rate > 0 && n.vol < -1e6 && n.vol + n.rate > 0 && <div className="text-xs mt-1 unfav">Beats plan on rate only: balances are below plan.</div>}
               </div>))}
             {nii.length > 0 && (
               <details className="text-xs">

@@ -43,7 +43,7 @@ function Body({ d }: { d: EntityDetail }) {
 
   return (
     <div className="space-y-5">
-      <PageHead title={d.entity.ENTITY_NAME} lede={`${period(d.period).label}. Reporting currency ${d.entity.CURRENCY}, translated to USD. Cost centers ranked by variance to budget.`}
+      <PageHead title={d.entity.ENTITY_NAME} lede={`${period(d.period).label}. Reporting currency ${d.entity.CURRENCY}${d.entity.CURRENCY === 'USD' ? '' : ', translated to USD'}. Cost centers ranked by variance to budget.`}
         right={<SourceNote source={d.source} />} />
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Revenue" value={usd(rev.a)} delta={rev.a - rev.b} />
@@ -61,7 +61,7 @@ function Body({ d }: { d: EntityDetail }) {
       <Card eyebrow="Cost centers" title="Contribution by cost center against budget">
         <div className="tbl-wrap">
           <table className="tbl">
-            <thead><tr><th>Cost center</th>{REPORT_LINES.map((l) => <th key={l}>{l.replace('Provision for credit losses', 'Provision')}</th>)}<th>Total</th><th>Budget</th><th>Variance</th><th style={{ minWidth: 120 }}>vs plan</th><th>FTE (avg)</th></tr></thead>
+            <thead><tr><th>Cost center</th>{REPORT_LINES.map((l) => <th key={l}>{({ 'Net interest income': 'NII', 'Non-interest income': 'Fees', 'Non-interest expense': 'Expense', 'Provision for credit losses': 'Provision' } as Record<string, string>)[l]}</th>)}<th>Total</th><th>Budget</th><th>Variance</th><th style={{ minWidth: 110 }}>vs plan</th><th>FTE</th></tr></thead>
             <tbody>
               {ranked.map(({ c, t }) => (
                 <tr key={c.COST_CENTER_ID}>
@@ -75,7 +75,7 @@ function Body({ d }: { d: EntityDetail }) {
             </tbody>
           </table>
         </div>
-        <p className="text-xs text-3 mt-2 flex items-center gap-1.5"><Users className="w-3.5 h-3.5" aria-hidden />FTE shows average actual / budget headcount for the period. A cost center with no staff is run by an outsourced vendor.</p>
+        <p className="text-xs text-3 mt-2 flex items-center gap-1.5"><Users className="w-3.5 h-3.5" aria-hidden />NII is net interest income; Fees is non-interest income. FTE shows average actual / budget headcount for the period. A cost center with no staff is run by an outsourced vendor.</p>
       </Card>
       <Card eyebrow="Trend" title="Monthly pre-tax contribution, actual and budget (USD)" right={<Badge>{d.entity.ENTITY_ID}</Badge>}>
         <div style={{ height: 220 }}>
