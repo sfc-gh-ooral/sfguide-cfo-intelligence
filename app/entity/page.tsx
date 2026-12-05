@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useFinance } from '@/components/Shell';
-import { Badge, Card, ErrorBox, Kpi, monthLabel, PageHead, Skeleton, SourceNote, tone, usd, VarBar } from '@/components/ui';
+import { Badge, Card, ErrorBox, Kpi, monthLabel, PageHead, PhoneRows, Skeleton, SourceNote, tone, usd, VarBar } from '@/components/ui';
 import { useAsync } from '@/components/useAsync';
 import { fetchEntity } from '@/lib/client';
 import { type EntityDetail, period, REPORT_LINES } from '@/lib/types';
@@ -30,6 +30,7 @@ function Entity() {
 }
 
 function Body({ d }: { d: EntityDetail }) {
+  const SHORT_LINE: Record<string, string> = { 'Net interest income': 'NII', 'Non-interest income': 'Fees', 'Non-interest expense': 'Expense', 'Provision for credit losses': 'Provision' };
   const ccs = [...new Map(d.rows.map((r) => [r.COST_CENTER_ID, r])).values()];
   const sumOf = (xs: typeof d.rows) => ({ a: xs.reduce((s, x) => s + x.ACTUAL, 0), b: xs.reduce((s, x) => s + x.BUDGET, 0), cc: xs.reduce((s, x) => s + x.ACTUAL_CC, 0) });
   const all = sumOf(d.rows);
@@ -59,9 +60,13 @@ function Body({ d }: { d: EntityDetail }) {
         </div>
       )}
       <Card eyebrow="Cost centers" title="Contribution by cost center against budget">
-        <div className="tbl-wrap">
+        <PhoneRows rows={ranked.map(({ c, t }) => ({ key: c.COST_CENTER_ID, title: c.COST_CENTER_NAME, sub: `${c.COST_CENTER_ID}${c.VENDOR ? ` · Vendor: ${c.VENDOR}` : ''}`,
+          cells: [['Variance', usd(t.a - t.b, true), `font-semibold ${tone(t.a - t.b)}`], ['Total', usd(t.a), 'font-semibold'], ['Budget', usd(t.b), 'text-2'],
+            ...REPORT_LINES.map((l): [string, string] => { const x = d.rows.find((r) => r.COST_CENTER_ID === c.COST_CENTER_ID && r.REPORT_LINE === l); return [SHORT_LINE[l], x ? usd(x.ACTUAL) : '—']; }),
+            ['FTE', c.FTE_ACTUAL === null ? '—' : `${c.FTE_ACTUAL} / ${c.FTE_BUDGET}`, 'text-2']] }))} />
+        <div className="tbl-wrap hidden md:block">
           <table className="tbl">
-            <thead><tr><th>Cost center</th>{REPORT_LINES.map((l) => <th key={l}>{({ 'Net interest income': 'NII', 'Non-interest income': 'Fees', 'Non-interest expense': 'Expense', 'Provision for credit losses': 'Provision' } as Record<string, string>)[l]}</th>)}<th>Total</th><th>Budget</th><th>Variance</th><th style={{ minWidth: 110 }}>vs plan</th><th>FTE</th></tr></thead>
+            <thead><tr><th>Cost center</th>{REPORT_LINES.map((l) => <th key={l}>{SHORT_LINE[l]}</th>)}<th>Total</th><th>Budget</th><th>Variance</th><th style={{ minWidth: 110 }}>vs plan</th><th>FTE</th></tr></thead>
             <tbody>
               {ranked.map(({ c, t }) => (
                 <tr key={c.COST_CENTER_ID}>

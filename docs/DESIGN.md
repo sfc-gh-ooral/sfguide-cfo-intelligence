@@ -46,3 +46,21 @@ only for navigation and the mark, never for data.
 No dark full-bleed app (real-time payments, governed context), no indigo/teal/blue rails
 (reconciliation, dispute, loan file review), no espresso/plum/oxblood rails (Javier packs), and
 none of their font pairs. No coined product name: the app is titled "CFO Intelligence".
+
+## Phones and accessibility
+
+- **Wide tables become row blocks below `md`.** The consolidation P&L, balance sheet, intercompany
+  matches, ranked variances, NII product detail, entity cost centers and the full-year outlook render
+  through `PhoneRows` (`components/ui.tsx`) on phones: one block per line, with the deciding figures
+  (Group, Budget, Variance or Gap) first, then the entity or line breakdown. The table is shown from
+  `md`. No figure sits behind horizontal scroll at 390px.
+- On phones the entity drill-down is a row of "US cost centers" style links under the P&L, because
+  the clickable entity column heads only exist in the table.
+- Ask finance's supporting rows keep a scrolling table: their columns come from the generated SQL.
+- Smallest text is 11px (eyebrows, badges, table heads, field labels). Secondary text uses `--ink-3`
+  (`#5F6853` light, `#98A18A` dark), which passes WCAG AA on `--sheet` and `--sheet-2`; input
+  placeholders use it too.
+- Every control is a real `button`, `a`, `select` or `summary`. The Live-setup dialog focuses its
+  close button on open and closes on Escape or a backdrop click.
+- Checks: `impeccable detect` at 1440x900 and 390x844, no horizontal page scroll at 390, no console
+  errors, and one keyboard pass over the period switch, tabs, mode switch and drill links.

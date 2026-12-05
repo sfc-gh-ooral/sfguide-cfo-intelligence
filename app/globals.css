@@ -101,6 +101,12 @@
   .memo { font-family: var(--font-serif); font-size: 16px; line-height: 1.6; }
   .md p { margin: 0 0 .6em; overflow-wrap: anywhere; } .md ul { list-style: disc; padding-left: 1.2em; margin: 0 0 .6em; } .md li { margin: .2em 0; overflow-wrap: anywhere; }
   .md strong { font-weight: 700; }
+  .phone-rows > li { padding: 10px 0; border-bottom: 1px solid var(--rule); }
+  .phone-rows > li.is-total { border-bottom: 2px solid var(--ink); }
+  .phone-cells { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px 10px; margin-top: 6px; }
+  .phone-cells dt { font-size: 11px; font-weight: 600; color: var(--ink-3); }
+  .phone-cells dd { font-size: 13px; overflow-wrap: anywhere; }
+  input::placeholder, textarea::placeholder { color: var(--ink-3); opacity: 1; }
   .chip { display: inline-flex; text-align: left; padding: 7px 12px; border-radius: 10px; border: 1px solid var(--rule); background: var(--sheet); font-size: 13px; cursor: pointer; }
   .chip:hover { border-color: var(--plan); }
   .fade-in { animation: fade .16s ease-out backwards; }

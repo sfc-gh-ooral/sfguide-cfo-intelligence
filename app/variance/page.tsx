@@ -4,7 +4,7 @@ import { Filter, Percent } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useFinance } from '@/components/Shell';
-import { Badge, Card, ErrorBox, PageHead, Skeleton, SourceNote, tone, usd } from '@/components/ui';
+import { Badge, Card, ErrorBox, PageHead, PhoneRows, Skeleton, SourceNote, tone, usd } from '@/components/ui';
 import { useAsync } from '@/components/useAsync';
 import { fetchVariance } from '@/lib/client';
 import { period, REPORT_LINES, type Variance } from '@/lib/types';
@@ -88,7 +88,10 @@ function Body({ v }: { v: Variance }) {
             {nii.length > 0 && (
               <details className="text-xs">
                 <summary className="cursor-pointer text-2">Product detail</summary>
-                <div className="tbl-wrap mt-2"><table className="tbl"><thead><tr><th>Product</th><th>Avg bal (LC M)</th><th>Plan bal</th><th>Rate</th><th>Plan rate</th><th>Volume</th><th>Rate</th></tr></thead>
+                <PhoneRows rows={nii.map((n) => ({ key: n.ENTITY_ID + n.PRODUCT, title: `${n.ENTITY_ID.slice(4)} · ${n.PRODUCT}`, cells: [
+                  ['Avg bal (LC M)', n.AVG_BALANCE_M.toLocaleString()], ['Plan bal', n.BUDGET_BALANCE_M.toLocaleString(), 'text-2'], ['Volume', usd(n.VOLUME, true), tone(n.VOLUME)],
+                  ['Rate', `${(n.AVG_RATE * 100).toFixed(2)}%`], ['Plan rate', `${(n.BUDGET_RATE * 100).toFixed(2)}%`, 'text-2'], ['Rate effect', usd(n.RATE, true), tone(n.RATE)]] }))} />
+                <div className="tbl-wrap mt-2 hidden md:block"><table className="tbl"><thead><tr><th>Product</th><th>Avg bal (LC M)</th><th>Plan bal</th><th>Rate</th><th>Plan rate</th><th>Volume</th><th>Rate</th></tr></thead>
                   <tbody>{nii.map((n) => <tr key={n.ENTITY_ID + n.PRODUCT}><td>{n.ENTITY_ID.slice(4)} · {n.PRODUCT}</td><td className="num">{n.AVG_BALANCE_M.toLocaleString()}</td><td className="num text-2">{n.BUDGET_BALANCE_M.toLocaleString()}</td>
                     <td className="num">{(n.AVG_RATE * 100).toFixed(2)}%</td><td className="num text-2">{(n.BUDGET_RATE * 100).toFixed(2)}%</td>
                     <td className={`num ${tone(n.VOLUME)}`}>{usd(n.VOLUME, true)}</td><td className={`num ${tone(n.RATE)}`}>{usd(n.RATE, true)}</td></tr>)}</tbody></table></div>
@@ -98,7 +101,11 @@ function Body({ v }: { v: Variance }) {
       </div>
 
       <Card eyebrow="Ranked" title={`Largest variances by line and cost center (${rows.length} lines)`}>
-        <div className="tbl-wrap">
+        <PhoneRows rows={shown.map((r) => ({ key: `${r.ENTITY_ID}-${r.COST_CENTER_ID}-${r.ACCOUNT}`, title: `${r.ACCOUNT_NAME} · ${r.COST_CENTER_NAME}`,
+          sub: `${r.ENTITY_NAME} · ${r.COST_CENTER_ID}${r.VENDOR ? ` · Vendor: ${r.VENDOR}` : ''}`,
+          cells: [['Variance', usd(val(r), true), `font-semibold ${tone(val(r))}`], ['Actual', usd(r.ACTUAL)], ['Budget', usd(r.BUDGET), 'text-2'],
+            ['At budget FX', usd(r.VAR_CC, true), tone(r.VAR_CC)], ['FX effect', usd(r.FX, true), Math.abs(r.FX) < 5e4 ? 'text-3' : tone(r.FX)]] }))} />
+        <div className="tbl-wrap hidden md:block">
           <table className="tbl">
             <thead><tr><th>Line</th><th>Actual</th><th>Budget</th><th>Variance</th><th style={{ minWidth: 140 }}>Impact</th><th>At budget FX</th><th>FX effect</th></tr></thead>
             <tbody>

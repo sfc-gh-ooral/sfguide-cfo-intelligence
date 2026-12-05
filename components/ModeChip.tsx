@@ -19,6 +19,12 @@ export function ModeChip() {
     if (HOSTED_EXAMPLE) return done(false);
     fetch('/api/mode').then((r) => r.json()).then((j) => done(j.mode === 'live')).catch(() => done(false));
   }, []);
+  useEffect(() => {
+    if (!help) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setHelp(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [help]);
   if (!mode) return null;
 
   const choose = (next: Mode) => {
@@ -48,7 +54,7 @@ export function ModeChip() {
             onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 mb-3">
               <h2 id="live-help-title" className="text-base font-semibold">Connect Snowflake to use Live mode</h2>
-              <button className="btn !px-2" onClick={() => setHelp(false)} aria-label="Close"><X className="w-4 h-4" /></button>
+              <button className="btn !px-2" onClick={() => setHelp(false)} aria-label="Close" autoFocus><X className="w-4 h-4" /></button>
             </div>
             {HOSTED_EXAMPLE ? (
               <p className="text-sm text-2">This hosted example runs only on synthetic data in your browser. To use Live mode,
