@@ -61,6 +61,24 @@ export function Card({ title, eyebrow, right, children, className = '' }: {
   );
 }
 
+export type PhoneRow = { key: string; title: ReactNode; sub?: ReactNode; total?: boolean; cells: [label: string, value: ReactNode, className?: string][] };
+
+/** Phone layout for a wide table (below `md`): one block per row, so no figure sits behind horizontal scroll. */
+export function PhoneRows({ rows }: { rows: PhoneRow[] }) {
+  return (
+    <ul className="phone-rows md:hidden">
+      {rows.map((r) => (
+        <li key={r.key} className={r.total ? 'is-total' : ''}>
+          <div className="text-sm font-semibold">{r.title}</div>
+          {r.sub && <div className="text-xs text-3">{r.sub}</div>}
+          <dl className="phone-cells">
+            {r.cells.map(([k, v, cls]) => <div key={k}><dt>{k}</dt><dd className={`num ${cls ?? ''}`}>{v}</dd></div>)}
+          </dl>
+        </li>))}
+    </ul>
+  );
+}
+
 export function Badge({ children, kind = 'plain' }: { children: ReactNode; kind?: 'plain' | 'fav' | 'unfav' | 'sample' | 'power' }) {
   return <span className={`badge badge-${kind}`}>{children}</span>;
 }

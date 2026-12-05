@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { useFinance } from '@/components/Shell';
-import { Badge, Card, ErrorBox, Kpi, monthLabel, PageHead, pct, Skeleton, SourceNote, tone, usd, VarBar } from '@/components/ui';
+import { Badge, Card, ErrorBox, Kpi, monthLabel, PageHead, pct, PhoneRows, Skeleton, SourceNote, tone, usd, VarBar } from '@/components/ui';
 import { useAsync } from '@/components/useAsync';
 import { fetchConsolidated } from '@/lib/client';
 import { type Consolidated, period, REPORT_LINES } from '@/lib/types';
@@ -89,7 +89,18 @@ function Body({ c, tab, setTab, cc, setCc }: { c: Consolidated; tab: string; set
               <input type="checkbox" checked={cc} onChange={(e) => setCc(e.target.checked)} />
               Show entity actuals at budget FX rates (constant currency)
             </label>
-            <div className="tbl-wrap">
+            <PhoneRows rows={ROWS.map((r) => {
+              const g = totals(c, r.lines);
+              const ga = cc ? g.cc : g.a;
+              return { key: r.label, title: r.label, total: r.total, cells: [
+                ['Group', usd(ga), 'font-semibold'], ['Budget', usd(g.b), 'text-2'], ['Variance', usd(ga - g.b, true), `font-semibold ${tone(ga - g.b)}`],
+                ...cols.map((e): [string, string] => { const t = totals(c, r.lines, e.ENTITY_ID); return [e.ENTITY_ID === 'ELIM' ? 'Elims' : e.ENTITY_ID.slice(4), usd(cc ? t.cc : t.a)]; }),
+              ] };
+            })} />
+            <div className="flex flex-wrap gap-2 mt-3 md:hidden">
+              {cols.filter((e) => e.ENTITY_ID !== 'ELIM').map((e) => <Link key={e.ENTITY_ID} href={`/entity?id=${e.ENTITY_ID}`} className="chip">{e.ENTITY_ID.slice(4)} cost centers <ArrowRight className="w-3.5 h-3.5 ml-1" aria-hidden /></Link>)}
+            </div>
+            <div className="tbl-wrap hidden md:block">
               <table className="tbl">
                 <thead><tr><th>USD</th>
                   {cols.map((e) => <th key={e.ENTITY_ID} className={e.ENTITY_ID === 'ELIM' ? '' : ''}>
@@ -114,7 +125,7 @@ function Body({ c, tab, setTab, cc, setCc }: { c: Consolidated; tab: string; set
                 </tbody>
               </table>
             </div>
-            <p className="text-xs text-3 mt-2">Expenses and provisions show as negative. P&L lines translate at monthly average rates; budget at fixed budget rates. Click an entity code to drill into its cost centers.</p>
+            <p className="text-xs text-3 mt-2">Expenses and provisions show as negative. P&L lines translate at monthly average rates; budget at fixed budget rates. <span className="hidden md:inline">Click an entity code to drill into its cost centers.</span></p>
           </>
         )}
         {tab === 'bs' && <BalanceSheet c={c} />}
@@ -147,7 +158,13 @@ function BalanceSheet({ c }: { c: Consolidated }) {
   const sections = ['Assets', 'Liabilities', 'Equity'];
   return (
     <>
-      <div className="tbl-wrap">
+      <PhoneRows rows={sections.flatMap((sec) => [
+        ...accounts.filter((a) => a.REPORT_LINE === sec).map((a) => ({ key: a.ACCOUNT, title: a.ACCOUNT_NAME,
+          cells: [['Group', usd(cell(a.ACCOUNT)), 'font-semibold'] as [string, string, string], ...cols.map((e): [string, string] => [e.ENTITY_ID === 'ELIM' ? 'Elims' : e.ENTITY_ID.slice(4), usd(cell(a.ACCOUNT, e.ENTITY_ID))])] })),
+        { key: `${sec}-t`, title: `Total ${sec.toLowerCase()}`, total: true,
+          cells: [['Group', usd(group(sec)), 'font-semibold'] as [string, string, string], ...cols.map((e): [string, string] => [e.ENTITY_ID === 'ELIM' ? 'Elims' : e.ENTITY_ID.slice(4), usd(group(sec, e.ENTITY_ID))])] },
+      ])} />
+      <div className="tbl-wrap hidden md:block">
         <table className="tbl">
           <thead><tr><th>USD</th>{cols.map((e) => <th key={e.ENTITY_ID}>{e.ENTITY_ID === 'ELIM' ? 'Elims' : e.ENTITY_ID.slice(4)}</th>)}<th className="cons">Group</th></tr></thead>
           <tbody>
@@ -170,7 +187,12 @@ function FragmentRows({ rows }: { rows: React.ReactNode[] }) { return <>{rows}</
 function IcTable({ c }: { c: Consolidated }) {
   if (!c.ic.length) return <p className="text-sm text-2">No intercompany billings are visible to this role for the period.</p>;
   return (
-    <div className="tbl-wrap">
+    <>
+    <PhoneRows rows={c.ic.map((x) => ({ key: x.DOCUMENT_ID, title: <span className="num">{x.DOCUMENT_ID}</span>,
+      sub: <>{monthLabel(x.MONTH)} · billed to {short(x.BUYER_NAME)} · <Badge kind={x.STATUS === 'Matched' ? 'fav' : 'unfav'}>{x.STATUS}</Badge>{x.NOTE && <div className="mt-1">{x.NOTE}</div>}</>,
+      cells: [['Seller billed', usd(x.SELLER_AMOUNT, false, 2)], ['Buyer booked', usd(x.BUYER_AMOUNT, false, 2)], ['Eliminated', usd(x.MATCHED_AMOUNT, false, 2)],
+        ['Difference', usd(x.DIFFERENCE, false, 2), x.DIFFERENCE ? 'unfav font-semibold' : '']] }))} />
+    <div className="tbl-wrap hidden md:block">
       <table className="tbl">
         <thead><tr><th>Document</th><th style={{ textAlign: 'left' }}>Month</th><th style={{ textAlign: 'left' }}>Billed to</th><th>Seller billed</th><th>Buyer booked</th><th>Eliminated</th><th>Difference</th><th style={{ textAlign: 'left' }}>Status</th></tr></thead>
         <tbody>
@@ -184,5 +206,6 @@ function IcTable({ c }: { c: Consolidated }) {
         </tbody>
       </table>
     </div>
+    </>
   );
 }

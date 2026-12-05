@@ -4,7 +4,7 @@ import { Play, Sparkles } from 'lucide-react';
 import { useState } from 'react';
 import { Reasoning } from '@/components/Reasoning';
 import { useFinance } from '@/components/Shell';
-import { Badge, Card, ErrorBox, Kpi, PageHead, Skeleton, SourceNote, tone, usd } from '@/components/ui';
+import { Badge, Card, ErrorBox, Kpi, PageHead, PhoneRows, Skeleton, SourceNote, tone, usd } from '@/components/ui';
 import { useAsync } from '@/components/useAsync';
 import { fetchOutlook, runForecast } from '@/lib/client';
 import { type ForecastRun, type Outlook, REPORT_LINES } from '@/lib/types';
@@ -60,7 +60,11 @@ function Body({ o }: { o: Outlook }) {
           style={{ background: 'var(--sheet-2)', border: '1px solid var(--rule)', borderRadius: 8, padding: '5px 8px', fontSize: 13 }}>
           <option value="all">Group (all visible)</option>{ents.map(([id, n]) => <option key={id} value={id}>{n}</option>)}</select>
         <Badge>Forecast run {o.run.RUN_AT || 'n/a'} · {o.run.LINES} lines</Badge></div>}>
-        <div className="tbl-wrap">
+        <PhoneRows rows={[...lines, { l: 'Pre-tax income', ...t }].map((r, i) => ({
+          key: r.l, title: r.l, total: i === lines.length,
+          cells: [['FY outlook', usd(r.o), 'font-semibold'], ['FY budget', usd(r.b), 'text-2'], ['Gap to budget', usd(r.o - r.b, true), `font-semibold ${tone(r.o - r.b)}`],
+            ['Jan–Oct actual', usd(r.ytd)], ['Nov–Dec forecast', usd(r.f)]] }))} />
+        <div className="tbl-wrap hidden md:block">
           <table className="tbl">
             <thead><tr><th>Line</th><th>Jan–Oct actual</th><th>Nov–Dec forecast</th><th className="cons">FY outlook</th><th>FY budget</th><th>Gap to budget</th></tr></thead>
             <tbody>
